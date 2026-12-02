@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}편의점 관리{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+  {% if current_user %}
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="{{ url_for('dashboard.index') }}">
+        <span class="brand-mark">5조</span>
+        <span><strong>편의점 운영관리</strong><small>발주 · 재고 · 판매</small></span>
+      </a>
+      <div class="nav-label">업무</div>
+      <nav class="main-nav" aria-label="주요 메뉴">
+        <a class="nav-item {{ 'active' if request.endpoint == 'dashboard.index' }}" href="{{ url_for('dashboard.index') }}">대시보드</a>
+        {% if current_user.role == 'OWNER' %}
+        <a class="nav-item {{ 'active' if request.blueprint == 'catalog' }}" href="{{ url_for('catalog.products') }}">상품·거래처</a>
+        <a class="nav-item {{ 'active' if request.blueprint == 'purchasing' }}" href="{{ url_for('purchasing.orders') }}">발주·입고</a>
+        {% else %}
+        <a class="nav-item {{ 'active' if request.blueprint == 'purchasing' }}" href="{{ url_for('purchasing.receipts') }}">입고</a>
+        {% endif %}
+        <a class="nav-item {{ 'active' if request.blueprint == 'inventory' }}" href="{{ url_for('inventory.index') }}">재고</a>
+        <a class="nav-item {{ 'active' if request.blueprint == 'sales' }}" href="{{ url_for('sales.index') }}">판매 등록</a>
+        {% if current_user.role == 'OWNER' %}
+        <a class="nav-item {{ 'active' if request.blueprint == 'returns' }}" href="{{ url_for('returns.index') }}">공급업체 반품</a>
+        <a class="nav-item {{ 'active' if request.blueprint == 'reports' }}" href="{{ url_for('reports.index') }}">통계·이력</a>
+        <a class="nav-item {{ 'active' if request.blueprint == 'admin' }}" href="{{ url_for('admin.employees') }}">직원·설정</a>
+        {% endif %}
+      </nav>
+      <div class="sidebar-foot">
+        <div class="sidebar-user">{{ current_user.emp_name }} · {{ '점주' if current_user.role == 'OWNER' else '직원' }}</div>
+        <form method="post" action="{{ url_for('auth.logout') }}"><input type="hidden" name="_csrf_token" value="{{ csrf_token }}"><button class="text-button" type="submit">로그아웃</button></form>
+        <small>데이터베이스 설계 5조</small>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="breadcrumb">매장 운영 관리</div>
+        <div class="user-chip">{{ current_user.emp_name }} <span>{{ '점주' if current_user.role == 'OWNER' else '직원' }}</span></div>
+      </header>
+      {% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}<div class="flash-stack">{% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}</div>{% endif %}{% endwith %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+  {% else %}
+    {% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}<div class="flash-stack auth-flashes">{% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}</div>{% endif %}{% endwith %}
+    {% block auth_content %}{% endblock %}
+  {% endif %}
+</body>
+</html>
