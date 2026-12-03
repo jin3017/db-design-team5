@@ -4,7 +4,7 @@
 {% block content %}
 {{ page_header('반품', '불량·오배송 상품을 공급업체에 돌려보냅니다. 요청 → 승인(재고 차감) → 완료 순으로 처리하세요.') }}
 
-<form class="card card-body" method="post">
+<form class="card card-body" method="post">{{ csrf_field() }}
   <h2 style="margin-bottom:14px">반품 요청</h2>
   <div class="form-grid">
     <div><label class="req">공급업체</label><select name="supplier_id" required><option value="">선택</option>
@@ -35,9 +35,9 @@
           <button type="button" class="btn sm primary" data-open="ap-{{ r.return_id }}">승인</button>
           <button type="button" class="btn sm" data-open="rj-{{ r.return_id }}">반려</button>
           <form class="inline" method="post" action="{{ url_for('returns.return_action', rid=r.return_id, action='cancel') }}"
-                onsubmit="return confirm('반품 요청 #{{ r.return_id }}를 취소할까요?')"><button class="btn sm">취소</button></form>
+                onsubmit="return confirm('반품 요청 #{{ r.return_id }}를 취소할까요?')">{{ csrf_field() }}<button class="btn sm">취소</button></form>
         {% elif r.status == 'APPROVED' %}
-          <form class="inline" method="post" action="{{ url_for('returns.return_action', rid=r.return_id, action='complete') }}">
+          <form class="inline" method="post" action="{{ url_for('returns.return_action', rid=r.return_id, action='complete') }}">{{ csrf_field() }}
             <button class="btn sm">완료 처리</button></form>
         {% else %}<span class="muted">-</span>{% endif %}
       </td></tr>

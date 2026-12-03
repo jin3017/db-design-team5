@@ -5,7 +5,7 @@
 {% call page_header('발주서 #' ~ po.po_id, po.supplier_name ~ ' · 발주일 ' ~ (po.po_date|dt)) %}
   {% if g.user.role == 'OWNER' %}
     {% if po.status == 'DRAFT' %}
-    <form method="post" action="{{ url_for('order.order_approve', po_id=po.po_id) }}"><button class="btn primary">승인</button></form>
+    <form method="post" action="{{ url_for('order.order_approve', po_id=po.po_id) }}">{{ csrf_field() }}<button class="btn primary">승인</button></form>
     {% endif %}
     {% if po.status in ('DRAFT', 'APPROVED', 'PARTIAL') %}
     <button type="button" class="btn" data-open="cancel-po">발주 취소</button>

@@ -62,7 +62,7 @@
 {# 재고 조정 팝업 (LOT별) — 시안: 현재 수량(장부) / 실제 수량 / 차이 자동 #}
 {% for r in rows %}{% for l in r.lots %}
 <dialog id="adj-{{ l.lot_id }}" class="confirm">
-  <form method="post" action="{{ url_for('stock.lot_adjust', lot_id=l.lot_id) }}" data-adjust data-before="{{ l.remain_qty }}">
+  <form method="post" action="{{ url_for('stock.lot_adjust', lot_id=l.lot_id) }}" data-adjust data-before="{{ l.remain_qty }}">{{ csrf_field() }}
     <div style="display:flex;justify-content:space-between"><h3>재고 조정</h3><button type="button" class="btn sm" data-close>닫기</button></div>
     <b>{{ r.product_name }}</b>
     <p class="muted" style="margin:4px 0 16px">입고 묶음번호 {{ l|lot_no }} · 소비기한 {{ l.expiry_date|dt if l.expiry_date else '관리 안 함' }}</p>

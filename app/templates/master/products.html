@@ -28,7 +28,7 @@
       {% if g.user.role == 'OWNER' %}
       <td style="white-space:nowrap"><a class="btn sm" href="{{ url_for('master.product_form', pid=p.product_id) }}">수정</a>
         <form class="inline" method="post" action="{{ url_for('master.product_toggle', pid=p.product_id) }}"
-              onsubmit="return confirm('{{ p.product_name }} 상품을 {{ '판매중지' if p.sale_status == 'ON_SALE' else '판매재개' }}할까요?{{ ' 남은 재고는 판매할 수 없게 됩니다.' if p.sale_status == 'ON_SALE' }}')">
+              onsubmit="return confirm('{{ p.product_name }} 상품을 {{ '판매중지' if p.sale_status == 'ON_SALE' else '판매재개' }}할까요?{{ ' 남은 재고는 판매할 수 없게 됩니다.' if p.sale_status == 'ON_SALE' }}')">{{ csrf_field() }}
           <button class="btn sm">{{ '판매중지' if p.sale_status == 'ON_SALE' else '판매재개' }}</button></form></td>
       {% endif %}
     </tr>

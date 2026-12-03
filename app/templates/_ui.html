@@ -67,7 +67,7 @@
    열기: <button type="button" data-open="id"> #}
 {% macro confirm(id, title, question, action, button, note='', danger=False) -%}
 <dialog id="{{ id }}" class="confirm">
-  <form method="post" action="{{ action }}">
+  <form method="post" action="{{ action }}">{{ csrf_field() }}
     <h3>{{ title }}</h3>
     <p class="q">{{ question }}</p>
     <div class="summary">{{ caller() }}</div>

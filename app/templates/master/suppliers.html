@@ -14,7 +14,7 @@
       <td>{{ tag('ok', '거래중') if s.trade_status == 'ACTIVE' else tag('gray', '거래중지') }}</td>
       <td style="white-space:nowrap"><a class="btn sm" href="{{ url_for('master.supplier_form', sid=s.supplier_id) }}">상세·담당상품</a>
         <form class="inline" method="post" action="{{ url_for('master.supplier_toggle', sid=s.supplier_id) }}"
-              onsubmit="return confirm('{{ s.supplier_name }} 거래 상태를 변경할까요?')">
+              onsubmit="return confirm('{{ s.supplier_name }} 거래 상태를 변경할까요?')">{{ csrf_field() }}
           <button class="btn sm">{{ '거래중지' if s.trade_status == 'ACTIVE' else '거래재개' }}</button></form></td></tr>
     {% else %}<tr><td colspan="6"><div class="empty">공급업체가 없습니다.</div></td></tr>{% endfor %}
   </table>
