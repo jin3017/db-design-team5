@@ -47,7 +47,7 @@
 
 {% if rtype == 'PO' and po %}
 {{ alert('info', '소비기한이 다르면 하위 행을 추가해 입력하세요.', '상품별 누적 입고수량은 발주수량을 넘을 수 없습니다. 소비기한 비관리 상품은 ‘관리 안 함’으로 표시됩니다.') }}
-<form method="post">
+<form method="post">{{ csrf_field() }}
   <input type="hidden" name="type" value="PO"><input type="hidden" name="po_id" value="{{ po.po_id }}">
   <div class="card">
     <div class="card-head"><h2>입고 상품 · {{ details|length }}종</h2></div>
@@ -81,7 +81,7 @@
 
 {% elif rtype in ('DIRECT', 'INITIAL') %}
 {{ alert('info', ('발주 없이 들어온 상품을 입고합니다.' if rtype == 'DIRECT' else '시스템 도입 전부터 있던 재고를 등록합니다.'), '소비기한이 다른 묶음은 줄을 나눠 입력하세요. 입고수량이 0인 줄은 무시됩니다.') }}
-<form method="post">
+<form method="post">{{ csrf_field() }}
   <input type="hidden" name="type" value="{{ rtype }}">
   {% if rtype == 'DIRECT' %}
   <div class="card card-body"><label>공급업체 (선택)</label>

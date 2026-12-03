@@ -3,7 +3,7 @@
 {% block title %}설정{% endblock %}
 {% block content %}
 {{ page_header('설정', '변경한 값은 이후 조회·알림에 바로 반영됩니다.') }}
-<form class="card card-body" method="post" style="max-width:640px">
+<form class="card card-body" method="post" style="max-width:640px">{{ csrf_field() }}
   {% for s in rows if s.setting_key in meta %}
   {% set name, lo, hi = meta[s.setting_key] %}
   <div style="margin-bottom:18px"><label class="req">{{ name }}</label>

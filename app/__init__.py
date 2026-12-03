@@ -14,7 +14,7 @@ from datetime import date, datetime
 from flask import Flask, request
 
 from . import features
-from .core import auth
+from .core import auth, csrf
 from .core.labels import LABELS
 
 STORE_NAME = os.getenv("STORE_NAME", "편의점")
@@ -25,6 +25,7 @@ def create_app():
     app.secret_key = os.getenv("SECRET_KEY", "dev-only-change-me")
 
     app.register_blueprint(auth.bp)
+    csrf.init_app(app)
     menus = []
     for info in pkgutil.iter_modules(features.__path__):
         mod = importlib.import_module(f"{features.__name__}.{info.name}")

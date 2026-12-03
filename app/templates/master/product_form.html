@@ -3,7 +3,7 @@
 {% block title %}{{ '상품 수정' if p else '상품 등록' }}{% endblock %}
 {% block content %}
 {{ page_header('상품 수정' if p else '상품 등록', '필수 항목(*)을 입력하세요. 판매가격을 바꾸면 이후 판매부터 적용됩니다.') }}
-<form class="card card-body" method="post" style="max-width:760px">
+<form class="card card-body" method="post" style="max-width:760px">{{ csrf_field() }}
   <div class="form-grid">
     <div style="grid-column:1/-1"><label class="req">상품명</label><input name="product_name" value="{{ p.product_name if p else '' }}" maxlength="100" required></div>
     <div><label class="req">바코드</label><input name="barcode" value="{{ p.barcode if p else '' }}" maxlength="50" required></div>

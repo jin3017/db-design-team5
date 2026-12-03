@@ -12,7 +12,7 @@
 </form>
 
 {% if sid %}
-<form method="post">
+<form method="post">{{ csrf_field() }}
   <input type="hidden" name="supplier_id" value="{{ sid }}">
   <div class="card">
     <div class="card-head"><h2>발주 상품</h2><span class="muted">부족 상품은 안전재고의 2배까지 채우는 수량을 미리 넣었습니다.</span></div>

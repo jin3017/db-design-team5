@@ -6,7 +6,7 @@
 
 {# 바코드 스캐너는 키보드 입력 + Enter (SYS-003). 화면 진입 시 커서 자동 위치 (INT-003) #}
 <div class="scan">
-  <form class="scan-box" method="post" action="{{ url_for('sale.sale_add') }}">
+  <form class="scan-box" method="post" action="{{ url_for('sale.sale_add') }}">{{ csrf_field() }}
     {{ icon('barcode', 28) }}
     <input name="barcode" placeholder="바코드를 스캔하세요" autocomplete="off" aria-label="바코드" {{ 'autofocus' if not searching }}>
   </form>
@@ -27,7 +27,7 @@
   <table>
     {% for p in found %}
     <tr><td>{{ p.product_name }}<span class="code">{{ p.barcode }}</span></td><td class="num">{{ p.sale_price|won }}원</td>
-        <td class="num"><form class="inline" method="post" action="{{ url_for('sale.sale_add') }}">
+        <td class="num"><form class="inline" method="post" action="{{ url_for('sale.sale_add') }}">{{ csrf_field() }}
           <input type="hidden" name="product_id" value="{{ p.product_id }}"><button class="btn sm primary">추가</button></form></td></tr>
     {% endfor %}
   </table>
@@ -59,13 +59,13 @@
         <td class="strong">{{ i.name }}<span class="code">{{ i.barcode }}</span>
           {% if last_scan and last_scan.pid == i.product_id and last_scan.rescan %}<span class="rescan">재스캔 +1</span>{% endif %}</td>
         <td class="num">{{ i.price|won }}원</td>
-        <td><form class="qty" method="post" action="{{ url_for('sale.sale_update') }}">
+        <td><form class="qty" method="post" action="{{ url_for('sale.sale_update') }}">{{ csrf_field() }}
           <input type="hidden" name="product_id" value="{{ i.product_id }}">
           <button class="btn" name="delta" value="-1" aria-label="수량 감소">−</button>
           <b>{{ i.qty }}</b>
           <button class="btn" name="delta" value="1" aria-label="수량 증가">+</button></form></td>
         <td class="num strong">{{ i.amount|won }}원</td>
-        <td><form method="post" action="{{ url_for('sale.sale_update') }}">
+        <td><form method="post" action="{{ url_for('sale.sale_update') }}">{{ csrf_field() }}
           <input type="hidden" name="product_id" value="{{ i.product_id }}"><button class="btn" name="remove" value="1">삭제</button></form></td>
       </tr>
       {% else %}
@@ -81,7 +81,7 @@
     <div class="big">{{ total|won }}원</div>
     <hr style="border:0;border-top:1px solid var(--line)">
     <p class="muted">소비기한이 빠른 재고부터 차감됩니다. 소비기한 경과 상품은 판매할 수 없습니다.</p>
-    <form method="post" action="{{ url_for('sale.sale_complete') }}">
+    <form method="post" action="{{ url_for('sale.sale_complete') }}">{{ csrf_field() }}
       <button id="complete-sale" class="btn primary block" {{ 'disabled' if not items }}>판매 완료 &nbsp;F8</button>
     </form>
     <p class="muted" style="margin-bottom:0">결제는 별도 매장 단말에서 진행하세요.</p>
