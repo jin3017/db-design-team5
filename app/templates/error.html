@@ -1,0 +1,4 @@
+{% extends "base.html" %}
+{% block title %}오류 {{ code }} · 편의점 운영관리{% endblock %}
+{% block content %}<section class="auth-page"><div class="auth-card"><h1>요청을 처리할 수 없습니다</h1><p class="subheading">{{ message }}</p><a class="button primary" href="{{ url_for('dashboard.index') }}">대시보드로</a></div></section>{% endblock %}
+{% block auth_content %}<main class="auth-page"><section class="auth-card"><h1>요청을 처리할 수 없습니다</h1><p class="subheading">{{ message }}</p><a class="button primary" href="{{ url_for('auth.login') }}">로그인으로</a></section></main>{% endblock %}

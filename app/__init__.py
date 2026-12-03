@@ -1,64 +1,88 @@
-"""Flask 앱 생성. 실행은 프로젝트 루트의 run.py.
+"""Flask application factory."""
 
-app/core/      공통 (DB, 로그인·권한, 재고 이력 등)
-app/features/  기능 1개 = 파일 1개. 파일마다 `bp`(Blueprint)와 MENU 를 두면
-               자동으로 등록·사이드 메뉴에 추가되므로, 기능을 추가해도 이 파일은 고치지 않는다.
-
-MENU = [(순서, 표시명, endpoint, 점주전용여부, 아이콘, 선택표시 endpoint 접두어들)]
-"""
-import importlib
+import hmac
 import os
-import pkgutil
-from datetime import date, datetime
+import secrets
+from datetime import timedelta
 
-from flask import Flask, request
+from flask import Flask, abort, g, render_template, request, session
 
-from . import features
-from .core import auth
-from .core.labels import LABELS
-
-STORE_NAME = os.getenv("STORE_NAME", "편의점")
+from app.repositories.sql import fetch_one
 
 
-def create_app():
+def create_app() -> Flask:
     app = Flask(__name__)
-    app.secret_key = os.getenv("SECRET_KEY", "dev-only-change-me")
+    app.secret_key = os.getenv("FLASK_SECRET_KEY") or "local-development-key-change-before-deployment"
+    app.permanent_session_lifetime = timedelta(minutes=30)
+    app.config.update(SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax")
 
-    app.register_blueprint(auth.bp)
-    menus = []
-    for info in pkgutil.iter_modules(features.__path__):
-        mod = importlib.import_module(f"{features.__name__}.{info.name}")
-        if hasattr(mod, "bp"):
-            app.register_blueprint(mod.bp)
-            menus += getattr(mod, "MENU", [])
-    menus.sort()
+    from app.routes.auth import auth_bp
+    from app.routes.catalog import catalog_bp
+    from app.routes.dashboard import dashboard_bp
+    from app.routes.inventory import inventory_bp
+    from app.routes.purchasing import purchasing_bp
+    from app.routes.sales import sales_bp
+    from app.routes.returns import returns_bp
+    from app.routes.reports import reports_bp
+    from app.routes.admin import admin_bp
+
+    for blueprint in (
+        auth_bp,
+        dashboard_bp,
+        catalog_bp,
+        inventory_bp,
+        purchasing_bp,
+        sales_bp,
+        returns_bp,
+        reports_bp,
+        admin_bp,
+    ):
+        app.register_blueprint(blueprint)
+
+    @app.before_request
+    def load_user_and_check_csrf():
+        g.user = None
+        if "_csrf_token" not in session:
+            session["_csrf_token"] = secrets.token_urlsafe(32)
+        if request.method == "POST":
+            sent = request.form.get("_csrf_token", "")
+            expected = session.get("_csrf_token", "")
+            if not sent or not hmac.compare_digest(sent, expected):
+                abort(400, description="요청 토큰이 유효하지 않습니다. 페이지를 새로고침해 주세요.")
+
+        emp_id = session.get("emp_id")
+        if emp_id:
+            user = fetch_one(
+                "SELECT emp_id, login_id, emp_name, role, status "
+                "FROM EMPLOYEE WHERE emp_id = %s",
+                (emp_id,),
+            )
+            if not user or user["status"] != "ACTIVE":
+                session.clear()
+            else:
+                g.user = user
 
     @app.context_processor
-    def inject_common():
-        def is_active(prefixes):
-            return any((request.endpoint or "").startswith(p) for p in prefixes)
-        return {"menus": menus, "endpoints": set(app.view_functions), "is_active": is_active,
-                "store_name": STORE_NAME, "today": date.today()}
+    def inject_template_globals():
+        return {"csrf_token": session.get("_csrf_token", ""), "current_user": g.get("user")}
 
-    @app.template_filter("won")
-    def won(v):
-        return f"{int(v or 0):,}"
+    @app.errorhandler(403)
+    def forbidden(_error):
+        return render_template("error.html",
+            code=403, message="이 기능을 사용할 권한이 없습니다.", current_user=g.get("user"), csrf_token=session.get("_csrf_token", "")
+        ), 403
 
-    @app.template_filter("dt")
-    def dt(v):
-        if isinstance(v, datetime):
-            return v.strftime("%Y-%m-%d %H:%M")
-        if isinstance(v, date):
-            return v.strftime("%Y-%m-%d")
-        return v or "-"
+    @app.errorhandler(404)
+    def not_found(_error):
+        return render_template("error.html",
+            code=404, message="요청한 화면을 찾을 수 없습니다.", current_user=g.get("user"), csrf_token=session.get("_csrf_token", "")
+        ), 404
 
-    @app.template_filter("label")
-    def label(code):
-        return LABELS.get(code, code)
-
-    @app.template_filter("lot_no")
-    def lot_no(lot):
-        """화면 표시용 LOT(입고 묶음) 번호: 입고일자-LOT번호."""
-        return f"{lot['received_date']:%Y%m%d}-{lot['lot_id']:02d}"
+    @app.errorhandler(400)
+    def bad_request(error):
+        message = getattr(error, "description", None) or "요청을 처리할 수 없습니다. 입력 내용을 확인해 주세요."
+        return render_template("error.html",
+            code=400, message=message, current_user=g.get("user"), csrf_token=session.get("_csrf_token", "")
+        ), 400
 
     return app
