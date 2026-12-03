@@ -4,7 +4,7 @@ from datetime import datetime
 from flask import Blueprint, g, render_template, request, url_for
 from werkzeug.security import generate_password_hash
 
-from ..core.auth import owner_required
+from ..core.auth import MIN_PASSWORD, owner_required
 from ..core.db import BizError, query, query_one
 from ..core.web import run_action, to_int
 
@@ -16,7 +16,6 @@ SETTINGS = {  # 설정키: (표시명, 최소, 최대)
     "EXPIRY_ALERT_DAYS": ("소비기한 임박 기준일 (일)", 0, 60),
     "AUTO_LOGOUT_MINUTES": ("자동 로그아웃 시간 (분)", 1, 480),
 }
-MIN_PASSWORD = 4
 
 
 # ------------------------------------------------------------ 업무 처리
